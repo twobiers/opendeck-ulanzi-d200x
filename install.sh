@@ -47,13 +47,18 @@ if [[ "${1:-}" == "--uninstall" ]]; then
 	exit 0
 fi
 
-# The plugin runs on the host (via flatpak-spawn), so check the host's Python.
+# The dependencies are distro packages, so check the distro's interpreter --
+# the same one launch.sh uses -- not whatever pyenv/mise/conda puts first on
+# PATH. The plugin runs on the host (via flatpak-spawn) either way.
+PY=python3
+[[ -x /usr/bin/python3 ]] && PY=/usr/bin/python3
 missing=()
-for mod in hid PIL websockets; do
-	python3 -c "import $mod" 2>/dev/null || missing+=("$mod")
+"$PY" -c "import hidraw" 2>/dev/null || "$PY" -c "import hid" 2>/dev/null || missing+=("hid")
+for mod in PIL websockets; do
+	"$PY" -c "import $mod" 2>/dev/null || missing+=("$mod")
 done
 if (( ${#missing[@]} )); then
-	echo "Missing Python modules on the host: ${missing[*]}" >&2
+	echo "Missing Python modules for $PY: ${missing[*]}" >&2
 	echo "Arch/CachyOS:  sudo pacman -S python-hidapi python-pillow python-websockets" >&2
 	echo "Debian/Ubuntu: sudo apt install python3-hid python3-pil python3-websockets" >&2
 	exit 1
@@ -61,9 +66,12 @@ fi
 
 # hidraw access. Don't guess from rule filenames -- just try the device nodes,
 # which is the only thing that actually matters.
-ACCESS="$(python3 - <<'PY'
+ACCESS="$("$PY" - <<'PY'
 import os
-import hid
+try:
+    import hidraw as hid  # see d200x_plugin.py: Debian's `hid` is libusb-backed
+except ImportError:
+    import hid
 nodes = [d["path"].decode() for d in hid.enumerate(0x2207, 0x0019)]
 if not nodes:
     print("absent")

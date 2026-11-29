@@ -43,10 +43,16 @@ import zipfile
 from base64 import b64decode
 from typing import Dict, List, Optional, Tuple
 
+# Debian/Ubuntu build cython-hidapi's `hid` against libusb, which needs raw USB
+# access and fights the kernel driver; the same package ships a hidraw-backed
+# `hidraw` module with an identical API, which the udev rule already covers.
 try:
-    import hid
-except ImportError:  # pragma: no cover - reported at runtime
-    hid = None
+    import hidraw as hid
+except ImportError:
+    try:
+        import hid
+    except ImportError:  # pragma: no cover - reported at runtime
+        hid = None
 
 try:
     from PIL import Image

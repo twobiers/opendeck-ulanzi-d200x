@@ -2,6 +2,19 @@
 
 # Registro de cambios
 
+## 1.1.4 — 2026-11-29
+
+### Arreglado
+
+- **`install.sh` fallaba en Debian/Ubuntu con las dependencias instaladas.**
+  Tanto él como `launch.sh` usaban el primer `python3` del `PATH`, así que un
+  intérprete de mise/pyenv/conda sin los paquetes de la distribución los
+  ocultaba. Ambos usan ahora `/usr/bin/python3` cuando existe.
+- **El dispositivo no se podía abrir en Debian/Ubuntu.** Su `python3-hid` está
+  compilado contra libusb, que la regla udev (solo hidraw) no cubre. El mismo
+  paquete incluye un módulo `hidraw` con la misma API sobre hidraw, y el plugin
+  lo prefiere ahora.
+
 ## 1.1.3 — 2026-08-05
 
 ### Arreglado

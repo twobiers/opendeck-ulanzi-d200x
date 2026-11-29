@@ -2,6 +2,19 @@
 
 # Changelog
 
+## 1.1.4 — 2026-11-29
+
+### Fixed
+
+- **`install.sh` failed on Debian/Ubuntu with the dependencies installed.** It,
+  and `launch.sh`, ran whichever `python3` came first on `PATH`, so a
+  mise/pyenv/conda interpreter without the distro packages hid them. Both now
+  use `/usr/bin/python3` when it exists.
+- **The device could not be opened on Debian/Ubuntu.** Their `python3-hid` is
+  built against libusb, which the hidraw-only udev rule does not cover. The
+  same package ships a hidraw-backed `hidraw` module with the same API, and
+  the plugin now prefers it.
+
 ## 1.1.3 — 2026-08-05
 
 ### Fixed

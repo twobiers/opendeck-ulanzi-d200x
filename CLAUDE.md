@@ -135,9 +135,12 @@ One udev rule, hidraw only:
 KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2207", ATTRS{idProduct}=="0019", MODE="0660", TAG+="uaccess"
 ```
 
-`python-hidapi` links `libhidapi-hidraw.so`, so no `SUBSYSTEM=="usb"` rule is
-needed. Rules apply on a device event: replug after installing. The docs assume a
-clean system — no prior D200 tooling installed.
+Arch's `python-hidapi` links `libhidapi-hidraw.so`; Debian/Ubuntu's `hid` is
+libusb-backed, so the plugin imports the package's `hidraw` module first. Either
+way no `SUBSYSTEM=="usb"` rule is needed. Scripts use `/usr/bin/python3` so a
+mise/pyenv `python3` on PATH can't hide the system packages.
+Rules apply on a device event: replug after installing. The docs assume a clean
+system — no prior D200 tooling installed.
 
 ## Conventions
 

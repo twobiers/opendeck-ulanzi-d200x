@@ -13,8 +13,13 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN="$SCRIPT_DIR/d200x_plugin.py"
 
+# hidapi, Pillow and websockets come from distro packages, so use the distro's
+# interpreter: a pyenv/mise/conda python3 earlier on PATH won't have them.
+PY=python3
+[[ -x /usr/bin/python3 ]] && PY=/usr/bin/python3
+
 if command -v flatpak-spawn >/dev/null 2>&1; then
-	exec flatpak-spawn --host python3 "$PLUGIN" "$@"
+	exec flatpak-spawn --host "$PY" "$PLUGIN" "$@"
 else
-	exec python3 "$PLUGIN" "$@"
+	exec "$PY" "$PLUGIN" "$@"
 fi
